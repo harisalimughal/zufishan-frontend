@@ -1,17 +1,22 @@
-let NISAB_GOLD = 322450; // PKR, fallback value
-
-// Fetch live Nisab rate from backend if available
-if (window.zfApi) {
-  window.zfApi.get('/v1/utilities/zakat/nisab-rate', { currency: 'PKR', methodology: 'SOUTH_ASIAN' })
-    .then(res => {
-      const data = res.ok && (res.data?.data || res.data);
-      if (data && (data.silverNisabValue || data.goldNisabValue)) {
-        NISAB_GOLD = data.goldNisabValue || data.silverNisabValue || NISAB_GOLD;
-        const nisabEl = document.querySelector('.nisab-pill, [data-session="nisab"]');
-        if (nisabEl) nisabEl.textContent = 'PKR ' + NISAB_GOLD.toLocaleString();
-      }
-    }).catch(() => {});
+const nisabStatus = document.getElementById('nisabRateStatus');
+let nisabRate = null;
+function showNisabRate() {
+  const ur = window.currentLang === 'ur';
+  if (nisabRate === null) {
+    nisabStatus.textContent = ur ? 'نصاب کی قیمت دستیاب نہیں۔' : 'Nisab quote unavailable';
+    return;
+  }
+  const source = nisabRate.isStale ? (ur ? 'محفوظ شدہ' : 'Cached') : nisabRate.source;
+  const label = ur ? 'سونے کا نصاب' : 'Gold nisab';
+  nisabStatus.textContent = `${label} · PKR ${nisabRate.gold.nisabValue.toLocaleString()} · ${nisabRate.effectiveDate} · ${source}`;
 }
+
+const nisabRequest = window.zfApi?.get('/v1/utilities/zakat/nisab-rate', {
+  currency: 'PKR', methodology: 'SOUTH_ASIAN',
+}).then(res => {
+  const quote = res.data?.data;
+  if (res.ok && Number.isFinite(quote?.gold?.nisabValue) && quote.gold.nisabValue > 0) nisabRate = quote;
+}).catch(() => {}).finally(showNisabRate);
 
 let zCurrentStep = 1;
 const zTotalSteps = 3;
@@ -59,34 +64,28 @@ async function calcResult(){
   const dueFigure = document.getElementById('dueFigure');
   const breakdown = document.getElementById('breakdown');
 
-  // Backend calculate API sync
-  let calculatedDue = net * 0.025;
-  let isAbove = net >= NISAB_GOLD;
-
-  if (window.zfApi) {
-    try {
-      const res = await window.zfApi.post('/v1/utilities/zakat/calculate', {
-        currency: 'PKR',
-        cash,
-        gold,
-        silver: 0,
-        investments: invest,
-        businessAssets: business,
-        liabilities: debts,
-      });
-      if (res.ok && res.data && (res.data.data || res.data)) {
-        const d = res.data.data || res.data;
-        if (d.zakatDue !== undefined) calculatedDue = d.zakatDue;
-        if (d.isEligible !== undefined) isAbove = d.isEligible;
-        else if (d.isAboveNisab !== undefined) isAbove = d.isAboveNisab;
-      }
-    } catch (e) {}
+  dueBox.style.display = 'none';
+  nisabText.textContent = window.currentLang === 'ur' ? 'نصاب چیک کیا جا رہا ہے…' : 'Checking against nisab…';
+  await nisabRequest;
+  if (zCurrentStep !== 3 || !nisabText.isConnected) return;
+  let result;
+  if (nisabRate && !nisabRate.isStale && [cash, gold, business, invest, debts].every(value => Number.isFinite(value) && value >= 0)) {
+    const res = await window.zfApi.post('/v1/utilities/zakat/calculate', {
+      currency: 'PKR', madhab: 'hanafi',
+      assets: [{ category: 'cash', value: net }],
+      nisabThreshold: nisabRate.gold.nisabValue,
+    });
+    if (res.ok) result = res.data?.data;
   }
-
-  if(isAbove){
+  if (zCurrentStep !== 3 || !nisabText.isConnected) return;
+  if (typeof result?.wealthMeetsNisab !== 'boolean' || !Number.isFinite(result.totalZakat)) {
+    nisabText.textContent = window.currentLang === 'ur'
+      ? 'موجودہ نصاب یا حساب کی تصدیق نہیں ہو سکی۔'
+      : 'Unable to verify the obligation or amount with a current nisab quote.';
+  } else if(result.wealthMeetsNisab){
     nisabText.textContent = t.aboveNisab || 'Above nisab — Zakat is due';
     dueBox.style.display = 'block';
-    dueFigure.textContent = 'PKR ' + calculatedDue.toLocaleString(undefined, {maximumFractionDigits:0});
+    dueFigure.textContent = 'PKR ' + result.totalZakat.toLocaleString(undefined, {maximumFractionDigits:2});
   } else {
     nisabText.textContent = t.belowNisab || 'Below nisab — Zakat is not obligatory this year';
     dueBox.style.display = 'none';
@@ -101,6 +100,7 @@ async function calcResult(){
 
 // re-render the result numbers in the new language if the user is on step 3
 window.onLanguageChange = function(){
+  showNisabRate();
   if(zCurrentStep === 3) calcResult();
 };
 

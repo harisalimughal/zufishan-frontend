@@ -71,16 +71,11 @@
         <p data-i18n="pageIntro">Books, prayer essentials, and ritual-sensitive goods from verified vendors.</p>
       </div>
 
-      <div class="filter-row">
-        <button class="filter-chip active" data-group="cat" data-value="all" data-i18n="filterAll">All</button>
-        <div class="filter-divider"></div>
-        <button class="filter-chip" data-group="cat" data-value="books" data-i18n="catBooks">Books</button>
-        <button class="filter-chip" data-group="cat" data-value="prayer" data-i18n="catPrayer">Prayer Essentials</button>
-        <button class="filter-chip" data-group="cat" data-value="ritual" data-i18n="catRitual">Ehram &amp; Kafan</button>
-        <button class="filter-chip" data-group="cat" data-value="gifts" data-i18n="catGifts">Gifts</button>
-      </div>
-
+      <p id="marketplaceStatus" role="status"></p>
       <div class="grid-products" id="productGrid"></div>
+      <div class="shop-pages" hidden><button class="btn btn-ghost" id="productPrevious" type="button">Previous products</button>
+      <button class="btn btn-ghost" id="productNext" type="button">Next products</button></div>
+      <section id="buyerOrders" aria-label="My orders"></section>
 
     </div>
   </div>
@@ -95,13 +90,18 @@
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-foot">
     <div class="cart-total-row"><span data-i18n="total">Total</span><span id="cartTotal">PKR 0</span></div>
-    <button class="btn btn-primary" style="width:100%;" id="checkoutBtn" data-i18n="checkout">Checkout</button>
+    <label for="shippingAddress">Shipping address</label>
+    <input id="shippingAddress" autocomplete="street-address" maxlength="500">
+    <p>Payment is cash on delivery.</p>
+    <p id="cartStatus" role="status"></p>
+    <button class="btn btn-primary" type="button" id="checkoutBtn" disabled>Place order</button>
   </div>
 </div>
 
 <script src="../js/i18n-marketplace.js"></script>
 <script src="../js/i18n.js"></script>
 <script src="../js/app-shell.js"></script>
+<script src="../js/zf-api.js"></script>
 <script src="../js/marketplace.js"></script>
 <script src="../js/session.js"></script>
 </body>

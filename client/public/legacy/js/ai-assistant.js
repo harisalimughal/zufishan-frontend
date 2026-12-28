@@ -223,7 +223,7 @@
   }
 
   function renderFeedbackBar(m) {
-    if (m.role !== 'assistant') return '';
+    if (m.role !== 'assistant' || !m.id) return '';
     return `
       <div class="ai-feedback-bar" data-msg-id="${m.id || ''}">
         <button class="ai-feedback-btn" data-rating="helpful">👍 ${t('feedbackHelpful')}</button>
@@ -320,7 +320,7 @@
         const errorMsg = res.error || 'Unable to consult knowledge base at this moment.';
         messages.push({
           role: 'assistant',
-          content: `${errorMsg}\n\nPlease verify your connection or try again.`,
+          content: errorMsg,
           sources: [],
           scholarRedirect: false,
         });

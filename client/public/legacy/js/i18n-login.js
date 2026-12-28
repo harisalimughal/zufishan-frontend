@@ -2,34 +2,34 @@ window.translations = {
   en: {
     eyebrowSide: "ONE PLATFORM, DIFFERENT DOORS",
     foot1: "Credential-checked before access",
-    foot2: "412 Verified Ustaz",
+    foot2: "Teacher and vendor accounts",
     roleSelectLabel: "I am signing in as",
     roleLearner: "Learner", roleLearnerDesc: "Courses, Hifz, Fatwa",
     roleTeacher: "Ustaz / Teacher", roleTeacherDesc: "Verified scholar login",
     roleVendor: "Vendor", roleVendorDesc: "Marketplace seller",
     roleAdmin: "Board / Admin", roleAdminDesc: "Moderation & governance",
     stayIn: "Stay signed in",
-    forgot: "Forgot password?",
+    recoveryUnavailable: "Online password recovery is unavailable.",
     or: "or",
     google: "Continue with Google",
-    identifierError: "Enter a valid email address or phone number.",
-    passwordError: "Password must be at least 8 characters."
+    identifierError: "Enter a valid email address.",
+    passwordError: "Enter your password."
   },
   ur: {
     eyebrowSide: "ایک پلیٹ فارم، مختلف دروازے",
     foot1: "رسائی سے پہلے اسناد کی جانچ",
-    foot2: "412 تصدیق شدہ اساتذہ",
+    foot2: "استاد اور فروخت کنندہ کے اکاؤنٹس",
     roleSelectLabel: "میں بطور سائن ان کر رہا ہوں",
     roleLearner: "طالب علم", roleLearnerDesc: "کورسز، حفظ، فتویٰ",
     roleTeacher: "استاذ / ٹیچر", roleTeacherDesc: "تصدیق شدہ عالم لاگ ان",
     roleVendor: "وینڈر", roleVendorDesc: "مارکیٹ پلیس فروخت کنندہ",
     roleAdmin: "بورڈ / ایڈمن", roleAdminDesc: "نگرانی اور طرزِ حکمرانی",
     stayIn: "سائن ان رہنے دیں",
-    forgot: "پاسورڈ بھول گئے؟",
+    recoveryUnavailable: "آن لائن پاسورڈ ریکوری دستیاب نہیں ہے۔",
     or: "یا",
     google: "گوگل کے ساتھ جاری رکھیں",
-    identifierError: "ایک درست ای میل ایڈریس یا فون نمبر درج کریں۔",
-    passwordError: "پاسورڈ کم از کم 8 حروف پر مشتمل ہونا چاہیے۔"
+    identifierError: "ایک درست ای میل ایڈریس درج کریں۔",
+    passwordError: "اپنا پاسورڈ درج کریں۔"
   }
 };
 
@@ -39,7 +39,7 @@ window.roleTranslations = {
     learner: {
       title: "Welcome back",
       sub: "Sign in to pick up your courses, Hifz log, and Fatwa answers.",
-      idLabel: "Email or phone",
+      idLabel: "Email",
       note: "",
       banner: null,
       submit: "Sign in as Learner",
@@ -73,7 +73,7 @@ window.roleTranslations = {
       title: "Board & Admin sign in",
       sub: "Moderation queue, credential review, and platform governance.",
       idLabel: "Internal email",
-      note: "This portal is restricted to Moderators, Advisory Board members, and Super Admins. Two-factor confirmation will follow.",
+      note: "This portal is restricted to Moderators, Advisory Board members, and Super Admins.",
       banner: "This portal is restricted, and all activity is logged for governance review.",
       submit: "Continue to secure sign-in",
       signup: 'Need access? Contact your platform administrator.',
@@ -85,7 +85,7 @@ window.roleTranslations = {
     learner: {
       title: "خوش آمدید",
       sub: "اپنے کورسز، حفظ لاگ اور فتویٰ کے جوابات دیکھنے کے لیے سائن ان کریں۔",
-      idLabel: "ای میل یا فون",
+      idLabel: "ای میل",
       note: "",
       banner: null,
       submit: "بطور طالب علم سائن ان کریں",
@@ -119,7 +119,7 @@ window.roleTranslations = {
       title: "بورڈ اور ایڈمن سائن ان",
       sub: "نگرانی کی قطار، اسناد کا جائزہ، اور پلیٹ فارم کی طرزِ حکمرانی۔",
       idLabel: "اندرونی ای میل",
-      note: "یہ پورٹل صرف ماڈریٹرز، ایڈوائزری بورڈ اراکین اور سپر ایڈمنز کے لیے مخصوص ہے۔ دو مرحلہ تصدیق کے بعد رسائی ملے گی۔",
+      note: "یہ پورٹل صرف ماڈریٹرز، ایڈوائزری بورڈ اراکین اور سپر ایڈمنز کے لیے مخصوص ہے۔",
       banner: "یہ پورٹل محدود ہے، اور تمام سرگرمی طرزِ حکمرانی کے جائزے کے لیے لاگ کی جاتی ہے۔",
       submit: "محفوظ سائن ان کی طرف جاری رکھیں",
       signup: 'رسائی درکار ہے؟ اپنے پلیٹ فارم ایڈمن سے رابطہ کریں۔',

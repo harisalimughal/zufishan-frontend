@@ -46,7 +46,7 @@
       <a href="profile.html" style="text-decoration:none; color:inherit;">
       <div class="user-chip link">
         <div class="av"></div>
-        <div><div class="name" data-i18n="userName" data-session="name">Ahmad Raza</div><div class="role" data-i18n="userRole" data-session="role">Learner</div></div>
+        <div><div class="name" data-i18n="userName" data-session="name">Guest</div><div class="role" data-session="role"></div></div>
       </div>
       </a>
     </div>
@@ -58,7 +58,6 @@
     <div class="topbar-inner">
       <div class="page-title-group"><button class="menu-toggle" id="sidebarToggle" aria-label="Toggle menu"><span></span></button><div class="page-title" data-i18n="pageTitle">Daily Practice</div></div>
       <div class="topbar-actions">
-        <span class="offline-pill"><span class="sq"></span><span data-i18n="offlinePill">Cached for offline use</span></span>
       </div>
     </div>
 
@@ -69,18 +68,18 @@
         <!-- Prayer times card -->
         <div class="pcard span2">
           <div class="pcard-head">
-            <div><div class="eyebrow"><span data-i18n="prayerEyebrowPrefix">TODAY ·</span> <span id="prayerCityLabel">Peshawar</span></div><h2 data-i18n="prayerHeading">Namaz Timings</h2></div>
+            <div><div class="eyebrow"><span id="prayerCityLabel" role="status">Choose a location</span></div><h2 data-i18n="prayerHeading">Namaz Timings</h2></div>
             <button id="changeLocationBtn" class="btn btn-ghost sm" data-i18n="changeLocation">Change location</button>
           </div>
           <div class="prayer-row">
-            <div class="prayer-cell" id="cell-fajr"><div class="lbl" data-i18n="lblFajr">Fajr</div><div class="time" id="time-fajr">4:52 AM</div></div>
-            <div class="prayer-cell active" id="cell-zuhr"><div class="lbl" data-i18n="lblZuhr">Zuhr</div><div class="time" id="time-zuhr">12:31 PM</div><div class="next-tag" data-i18n="nextTag">Next</div></div>
-            <div class="prayer-cell" id="cell-asr"><div class="lbl" data-i18n="lblAsr">Asr</div><div class="time" id="time-asr">4:48 PM</div></div>
-            <div class="prayer-cell" id="cell-maghrib"><div class="lbl" data-i18n="lblMaghrib">Maghrib</div><div class="time" id="time-maghrib">7:02 PM</div></div>
-            <div class="prayer-cell" id="cell-isha"><div class="lbl" data-i18n="lblIsha">Isha</div><div class="time" id="time-isha">8:24 PM</div></div>
+            <div class="prayer-cell" id="cell-fajr"><div class="lbl" data-i18n="lblFajr">Fajr</div><div class="time" id="time-fajr">—</div></div>
+            <div class="prayer-cell" id="cell-zuhr"><div class="lbl" data-i18n="lblZuhr">Zuhr</div><div class="time" id="time-zuhr">—</div></div>
+            <div class="prayer-cell" id="cell-asr"><div class="lbl" data-i18n="lblAsr">Asr</div><div class="time" id="time-asr">—</div></div>
+            <div class="prayer-cell" id="cell-maghrib"><div class="lbl" data-i18n="lblMaghrib">Maghrib</div><div class="time" id="time-maghrib">—</div></div>
+            <div class="prayer-cell" id="cell-isha"><div class="lbl" data-i18n="lblIsha">Isha</div><div class="time" id="time-isha">—</div></div>
           </div>
           <div class="pcard-foot">
-            <label class="check"><input type="checkbox" id="notifyToggle" checked> <span data-i18n="notifyCheck">Notify me 10 minutes before each prayer</span></label>
+            <p id="prayerSource" class="pcard-note"></p>
             <span class="method-tag" data-i18n="methodTag">Method: University of Islamic Sciences, Karachi</span>
           </div>
         </div>
@@ -96,8 +95,8 @@
             <div class="dial-needle" id="dialNeedle"></div>
             <div class="dial-kaaba"><span class="tilemark"><i></i><i></i><i></i><i></i></span></div>
           </div>
-          <div class="qibla-deg" id="qiblaDegLabel">259° WSW</div>
-          <p class="pcard-note" data-i18n="qiblaNote">Hold your phone flat. Calibrate compass if the needle drifts.</p>
+          <div class="qibla-deg" id="qiblaDegLabel">—</div>
+          <p class="pcard-note" data-i18n="qiblaNote">Bearing from true north. Use a compass to face this direction.</p>
         </div>
 
         <!-- Tasbih -->
@@ -137,7 +136,7 @@
           <div class="eyebrow" data-i18n="calcEyebrow">CALCULATE</div>
           <h2 data-i18n="zakatHeading">Zakat Calculator</h2>
           <p class="pcard-note" data-i18n="zakatNote">Work out what's due across cash, gold, and business assets using this year's nisab rate.</p>
-          <a href="zakat-calculator.html"><button class="btn btn-primary" style="width:100%; margin-top:6px;" data-i18n="openCalculator">Open Calculator</button></a>
+          <a href="zakat-calculator.html" class="btn btn-primary" style="width:100%; margin-top:6px;" data-i18n="openCalculator">Open Calculator</a>
         </div>
 
         <!-- Islamic AI Assistant Card -->
@@ -147,7 +146,7 @@
               <div class="eyebrow"><span class="tilemark"><i></i><i></i><i></i><i></i></span> <span data-i18n="aiEyebrow">INSTANT GUIDANCE · AUTHENTIC SOURCES</span></div>
               <h2 data-i18n="aiHeading">Ask Zulfishan AI</h2>
             </div>
-            <a href="ai-assistant.html"><button class="btn btn-primary sm" data-i18n="openAiChat">Open Full Chat →</button></a>
+            <a href="ai-assistant.html" class="btn btn-primary sm" data-i18n="openAiChat">Open Full Chat →</a>
           </div>
           <p class="pcard-note" data-i18n="aiNote" style="margin-top:6px; margin-bottom:14px;">Instant answers grounded in authentic Islamic sources. Sensitive fiqhi disputes are safely routed to verified scholars.</p>
           <div style="display:flex; gap:10px; align-items:center;">
@@ -163,21 +162,24 @@
 </div>
 
 <!-- Change location modal -->
-<div class="modal-overlay" id="locationModal">
+<dialog id="locationModal" aria-labelledby="locationTitle">
   <div class="modal-box">
     <div class="modal-head">
-      <h3 data-i18n="chooseCity">Choose your city</h3>
-      <button class="modal-close" id="locationModalClose">&times;</button>
+      <h3 id="locationTitle" data-i18n="chooseCity">Choose your city</h3>
+      <button type="button" class="modal-close" id="locationModalClose"><span data-i18n="closeLocation">Close</span></button>
     </div>
-    <div class="city-list">
-      <button class="city-opt" data-city="peshawar">Peshawar</button>
-      <button class="city-opt" data-city="karachi">Karachi</button>
-      <button class="city-opt" data-city="lahore">Lahore</button>
-      <button class="city-opt" data-city="islamabad">Islamabad</button>
-      <button class="city-opt" data-city="dubai">Dubai</button>
-    </div>
+    <form id="locationSearch">
+      <p data-i18n="locationHint">Enter your city and country. This location sets your prayer times and Qibla direction.</p>
+      <p class="pcard-note"><a href="https://open-meteo.com/en/docs/geocoding-api">Location data by Open-Meteo and GeoNames</a></p>
+      <label for="locationCity" data-i18n="locationCity">City</label>
+      <input id="locationCity" name="city" maxlength="100" required autofocus>
+      <label for="locationCountry" data-i18n="locationCountry">Country</label>
+      <input id="locationCountry" name="country" maxlength="100" required>
+      <button type="submit" class="btn btn-primary" id="locationSearchBtn" data-i18n="findCity">Find city</button>
+      <p id="locationSearchStatus" role="status"></p>
+    </form>
   </div>
-</div>
+</dialog>
 
 <!-- Ask a question modal -->
 <div class="modal-overlay" id="fatwaModal">

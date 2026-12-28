@@ -36,7 +36,7 @@
     </div>
     <div class="side-foot">
       <span><span class="sq"></span><span data-i18n="foot1">Credential-checked before access</span></span>
-      <span><span class="sq"></span><span data-i18n="foot2">412 Verified Ustaz</span></span>
+      <span><span class="sq"></span><span data-i18n="foot2">Teacher and vendor accounts</span></span>
     </div>
   </div>
 
@@ -82,21 +82,22 @@
 
         <div class="step-track" id="stepTrack"></div>
         <div class="step-label" id="stepLabel"></div>
+        <p id="signupStatus" role="alert"></p>
 
         <!-- LEARNER -->
         <div class="step" data-flow="learner" data-step="1">
-          <div class="field"><label data-i18n="fullName">Full name</label><input type="text" id="learnerName" placeholder="Your name" data-i18n-placeholder="namePlaceholder"></div>
+          <div class="field"><label for="learnerName" data-i18n="fullName">Full name</label><input type="text" id="learnerName" placeholder="Your name" data-i18n-placeholder="namePlaceholder"></div>
           <div class="field">
-            <label data-i18n="emailOrPhone">Email or phone</label>
-            <input type="text" id="learnerEmail" placeholder="you@example.com">
-            <div class="field-error" id="learnerEmailError" data-i18n="identifierError">Enter a valid email address or phone number.</div>
+            <label for="learnerEmail" data-i18n="email">Email</label>
+            <input type="email" id="learnerEmail" autocomplete="email" placeholder="you@example.com">
+            <div class="field-error" id="learnerEmailError" data-i18n="emailOnlyError">Enter a valid email address.</div>
           </div>
           <div class="field">
-            <label data-i18n="password">Password</label>
-            <div class="password-field"><input type="password" id="learnerPassword" placeholder="••••••••"><button type="button" class="password-toggle" aria-label="Show password" onclick="togglePasswordVisibility(this)"><svg class="eye" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C3.6 7.5 7.5 4.5 12 4.5C16.5 4.5 20.4 7.5 22 12C20.4 16.5 16.5 19.5 12 19.5C7.5 19.5 3.6 16.5 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 5.1C11.06 5.03 11.53 5 12 5C16.5 5 20.4 8 22 12C21.4 13.5 20.5 14.8 19.4 15.9M6.7 6.7C4.6 8 3 9.8 2 12C3.6 16 7.5 19 12 19C13.5 19 14.9 18.7 16.1 18.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9C9.3 10.5 9 11.2 9 12C9 13.7 10.3 15 12 15C12.8 15 13.5 14.7 14.1 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-            <div class="field-error" id="learnerPasswordError" data-i18n="passwordError">Password must be at least 8 characters.</div>
+            <label for="learnerPassword" data-i18n="password">Password</label>
+            <div class="password-field"><input type="password" id="learnerPassword" autocomplete="new-password" placeholder="••••••••"><button type="button" class="password-toggle" aria-label="Show password" onclick="togglePasswordVisibility(this)"><svg class="eye" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C3.6 7.5 7.5 4.5 12 4.5C16.5 4.5 20.4 7.5 22 12C20.4 16.5 16.5 19.5 12 19.5C7.5 19.5 3.6 16.5 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 5.1C11.06 5.03 11.53 5 12 5C16.5 5 20.4 8 22 12C21.4 13.5 20.5 14.8 19.4 15.9M6.7 6.7C4.6 8 3 9.8 2 12C3.6 16 7.5 19 12 19C13.5 19 14.9 18.7 16.1 18.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9C9.3 10.5 9 11.2 9 12C9 13.7 10.3 15 12 15C12.8 15 13.5 14.7 14.1 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+            <div class="field-error" id="learnerPasswordError" data-i18n="learnerPasswordError">Use at least 8 characters, including uppercase and lowercase letters and a number.</div>
           </div>
-          <label class="check"><input type="checkbox"> <span data-i18n-html="agreeTerms">I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a></span></label>
+          <label class="check"><input id="learnerConsent" type="checkbox"> <span data-i18n-html="agreeTerms">I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a></span></label>
           <button class="btn btn-primary" onclick="goNext('learner')" data-i18n="continueBtn">Continue</button>
         </div>
         <div class="step" data-flow="learner" data-step="2">
@@ -111,21 +112,21 @@
           </div>
           <div class="btn-row">
             <button class="btn btn-secondary" onclick="prevStep()" data-i18n="backBtn">Back</button>
-            <button class="btn btn-primary" onclick="finishFlow('learner')" data-i18n="createAccountBtn">Create account</button>
+            <button class="btn btn-primary" id="createLearnerBtn" onclick="finishFlow('learner')" data-i18n="createAccountBtn">Create account</button>
           </div>
         </div>
 
         <!-- TEACHER -->
         <div class="step" data-flow="teacher" data-step="1">
-          <div class="field"><label data-i18n="fullName">Full name</label><input type="text" id="teacherName" placeholder="Your name" data-i18n-placeholder="namePlaceholder"></div>
+          <div class="field"><label for="teacherName" data-i18n="fullName">Full name</label><input type="text" id="teacherName" placeholder="Your name" data-i18n-placeholder="namePlaceholder"></div>
           <div class="field">
-            <label data-i18n="email">Email</label>
-            <input type="text" id="teacherEmail" placeholder="you@example.com">
+            <label for="teacherEmail" data-i18n="email">Email</label>
+            <input type="email" id="teacherEmail" autocomplete="email" placeholder="you@example.com">
             <div class="field-error" id="teacherEmailError" data-i18n="emailOnlyError">Enter a valid email address.</div>
           </div>
           <div class="field">
-            <label data-i18n="password">Password</label>
-            <div class="password-field"><input type="password" id="teacherPassword" placeholder="••••••••"><button type="button" class="password-toggle" aria-label="Show password" onclick="togglePasswordVisibility(this)"><svg class="eye" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C3.6 7.5 7.5 4.5 12 4.5C16.5 4.5 20.4 7.5 22 12C20.4 16.5 16.5 19.5 12 19.5C7.5 19.5 3.6 16.5 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 5.1C11.06 5.03 11.53 5 12 5C16.5 5 20.4 8 22 12C21.4 13.5 20.5 14.8 19.4 15.9M6.7 6.7C4.6 8 3 9.8 2 12C3.6 16 7.5 19 12 19C13.5 19 14.9 18.7 16.1 18.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9C9.3 10.5 9 11.2 9 12C9 13.7 10.3 15 12 15C12.8 15 13.5 14.7 14.1 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+            <label for="teacherPassword" data-i18n="password">Password</label>
+            <div class="password-field"><input type="password" id="teacherPassword" autocomplete="new-password" placeholder="••••••••"><button type="button" class="password-toggle" aria-label="Show password" onclick="togglePasswordVisibility(this)"><svg class="eye" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C3.6 7.5 7.5 4.5 12 4.5C16.5 4.5 20.4 7.5 22 12C20.4 16.5 16.5 19.5 12 19.5C7.5 19.5 3.6 16.5 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 5.1C11.06 5.03 11.53 5 12 5C16.5 5 20.4 8 22 12C21.4 13.5 20.5 14.8 19.4 15.9M6.7 6.7C4.6 8 3 9.8 2 12C3.6 16 7.5 19 12 19C13.5 19 14.9 18.7 16.1 18.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9C9.3 10.5 9 11.2 9 12C9 13.7 10.3 15 12 15C12.8 15 13.5 14.7 14.1 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
             <div class="field-error" id="teacherPasswordError" data-i18n="passwordError">Password must be at least 8 characters.</div>
           </div>
           <label class="check"><input type="checkbox"> <span data-i18n-html="agreeTerms">I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a></span></label>
@@ -153,15 +154,15 @@
 
         <!-- VENDOR -->
         <div class="step" data-flow="vendor" data-step="1">
-          <div class="field"><label data-i18n="fullName">Full name</label><input type="text" placeholder="Your name" data-i18n-placeholder="namePlaceholder"></div>
+          <div class="field"><label for="vendorName" data-i18n="fullName">Full name</label><input type="text" id="vendorName" placeholder="Your name" data-i18n-placeholder="namePlaceholder"></div>
           <div class="field">
-            <label data-i18n="businessEmail">Business email</label>
-            <input type="text" id="vendorEmail" placeholder="business@example.com">
+            <label for="vendorEmail" data-i18n="businessEmail">Business email</label>
+            <input type="email" id="vendorEmail" autocomplete="email" placeholder="business@example.com">
             <div class="field-error" id="vendorEmailError" data-i18n="emailOnlyError">Enter a valid email address.</div>
           </div>
           <div class="field">
-            <label data-i18n="password">Password</label>
-            <div class="password-field"><input type="password" id="vendorPassword" placeholder="••••••••"><button type="button" class="password-toggle" aria-label="Show password" onclick="togglePasswordVisibility(this)"><svg class="eye" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C3.6 7.5 7.5 4.5 12 4.5C16.5 4.5 20.4 7.5 22 12C20.4 16.5 16.5 19.5 12 19.5C7.5 19.5 3.6 16.5 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 5.1C11.06 5.03 11.53 5 12 5C16.5 5 20.4 8 22 12C21.4 13.5 20.5 14.8 19.4 15.9M6.7 6.7C4.6 8 3 9.8 2 12C3.6 16 7.5 19 12 19C13.5 19 14.9 18.7 16.1 18.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9C9.3 10.5 9 11.2 9 12C9 13.7 10.3 15 12 15C12.8 15 13.5 14.7 14.1 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+            <label for="vendorPassword" data-i18n="password">Password</label>
+            <div class="password-field"><input type="password" id="vendorPassword" autocomplete="new-password" placeholder="••••••••"><button type="button" class="password-toggle" aria-label="Show password" onclick="togglePasswordVisibility(this)"><svg class="eye" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C3.6 7.5 7.5 4.5 12 4.5C16.5 4.5 20.4 7.5 22 12C20.4 16.5 16.5 19.5 12 19.5C7.5 19.5 3.6 16.5 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg><svg class="eye-off" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 5.1C11.06 5.03 11.53 5 12 5C16.5 5 20.4 8 22 12C21.4 13.5 20.5 14.8 19.4 15.9M6.7 6.7C4.6 8 3 9.8 2 12C3.6 16 7.5 19 12 19C13.5 19 14.9 18.7 16.1 18.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9C9.3 10.5 9 11.2 9 12C9 13.7 10.3 15 12 15C12.8 15 13.5 14.7 14.1 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
             <div class="field-error" id="vendorPasswordError" data-i18n="passwordError">Password must be at least 8 characters.</div>
           </div>
           <label class="check"><input type="checkbox"> <span data-i18n-html="agreeTerms">I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a></span></label>
@@ -185,7 +186,7 @@
           </div>
           <div class="btn-row">
             <button class="btn btn-secondary" onclick="prevStep()" data-i18n="backBtn">Back</button>
-            <button class="btn btn-primary" onclick="nextStep()" data-i18n="submitReview">Submit for review</button>
+            <button class="btn btn-primary" onclick="finishFlow('vendor')" data-i18n="submitReview">Submit for review</button>
           </div>
         </div>
         <div class="step" data-flow="vendor" data-step="3">

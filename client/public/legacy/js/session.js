@@ -1,10 +1,5 @@
 // =========================================================
-// SESSION — carries who's "signed in" from the login page into the
-// dashboard/profile pages, so the sidebar chip, greeting and account
-// fields show the real signed-in person instead of always showing the
-// same static demo data. There's no backend yet, so this uses the same
-// localStorage-only pattern already used for the sidebar-open preference
-// in app-shell.js.
+// Account display details from the authenticated backend user.
 //
 // Load this file LAST on every page (after any page-specific script) so
 // it can safely wrap whatever that page already assigned to
@@ -14,47 +9,36 @@
 (function () {
   const SESSION_KEY = 'zf_session';
 
-  // Fallback identity per role when the person didn't sign in with a
-  // real-looking email (e.g. typed a phone number, or the field was
-  // left as a demo value) — keeps the dashboard from ever looking blank.
-  const DEMO = {
-    learner: { name: 'Ahmad Raza', roleLabel: 'Learner', email: 'ahmad.raza@example.com' },
-    teacher: { name: 'Mufti Abdul Rahman', roleLabel: 'Verified Ustaz', email: 'abdul.rahman@example.com' },
-    vendor: { name: 'Zainab Traders', roleLabel: 'Verified Vendor', email: 'zainab.traders@example.com' },
-    admin: { name: 'Dr. Imran Siddiqui', roleLabel: 'Advisory Board · Admin', email: 'imran.siddiqui@example.com' },
+  const ROLES = {
+    STUDENT: 'learner', BUYER: 'learner', TUTOR: 'teacher', VENDOR: 'vendor', ADMIN: 'admin',
   };
+  const LABELS = { learner: 'Learner', teacher: 'Ustaz / Teacher', vendor: 'Vendor', admin: 'Admin' };
 
-  function isEmail(v) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || '');
+  function roleFor(serverRole) {
+    return Object.hasOwn(ROLES, serverRole) ? ROLES[serverRole] : null;
   }
 
-  function nameFromEmail(email) {
-    const handle = email.split('@')[0];
-    return handle
-      .replace(/[._-]+/g, ' ')
-      .trim()
-      .replace(/\b\w/g, (c) => c.toUpperCase());
-  }
-
-  function saveSession(role, identifier, explicitName) {
-    const demo = DEMO[role] || DEMO.learner;
-    const trimmed = (identifier || '').trim();
-    const email = isEmail(trimmed) ? trimmed : demo.email;
-    const derivedName = isEmail(trimmed) ? nameFromEmail(trimmed) : '';
-    const cleanExplicitName = (explicitName || '').trim();
+  function saveSession(user) {
+    const role = roleFor(user?.role);
+    if (!role || !window.zfApi?.getToken()) return null;
     const session = {
       role,
-      roleLabel: demo.roleLabel,
-      name: cleanExplicitName || derivedName || demo.name,
-      email,
+      roleLabel: LABELS[role],
+      name: user.fullName || [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email || '',
+      email: user.email || '',
     };
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) { /* storage unavailable */ }
+    try {
+      const storage = sessionStorage.getItem('zf_token') ? sessionStorage : localStorage;
+      storage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch { /* storage unavailable */ }
     return session;
   }
 
   function getSession() {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
+      if (!window.zfApi?.getToken()) return null;
+      const storage = sessionStorage.getItem('zf_token') ? sessionStorage : localStorage;
+      const raw = storage.getItem(SESSION_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (e) {
       return null;
@@ -62,27 +46,22 @@
   }
 
   function clearSession() {
-    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* storage unavailable */ }
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch { /* storage unavailable */ }
     if (window.zfApi && window.zfApi.clearToken) {
       window.zfApi.clearToken();
     }
   }
 
   async function syncBackendSession() {
-    if (!window.zfApi || !window.zfApi.getToken()) return;
+    const token = window.zfApi?.getToken();
+    if (!token) return;
     try {
       const res = await window.zfApi.get('/auth/me');
-      if (res.ok && res.data && (res.data.data || res.data.user)) {
-        const user = res.data.data || res.data.user;
-        const current = getSession() || {};
-        const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.name || current.name;
-        const updated = {
-          ...current,
-          name: fullName || current.name,
-          email: user.email || current.email,
-          role: user.role ? user.role.toLowerCase() : current.role,
-        };
-        try { localStorage.setItem(SESSION_KEY, JSON.stringify(updated)); } catch (e) {}
+      if (token !== window.zfApi.getToken()) return;
+      if (res.ok && res.data?.success === true && saveSession(res.data.data)) {
         applySessionToPage();
       }
     } catch (e) {
@@ -120,7 +99,7 @@
     applySessionToPage();
   };
 
-  window.zfSession = { save: saveSession, get: getSession, clear: clearSession, apply: applySessionToPage, sync: syncBackendSession };
+  window.zfSession = { save: saveSession, get: getSession, clear: clearSession, apply: applySessionToPage, sync: syncBackendSession, roleFor };
 
   document.addEventListener('DOMContentLoaded', () => {
     applySessionToPage();

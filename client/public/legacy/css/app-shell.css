@@ -3,7 +3,7 @@
    logged-in product (course catalogue, practice hub, etc.)
    The sidebar is a push drawer: opening it shrinks/pushes the main
    content over by its width; closing it lets the content expand back
-   to full width. Toggled with the hamburger button, at every screen size.
+   to full width. Toggled with the hamburger button, on desktop, with an overlay on mobile.
    ========================================================= */
 
 .app{min-height:100vh; overflow-x:hidden;}
@@ -75,4 +75,11 @@ body.sidebar-lock{overflow:hidden;}
 
 @media(max-width:520px){
   :root{ --sidebar-w: min(82vw, 280px); }
+}
+
+@media(max-width:900px){
+ .app.sidebar-open .main{margin-inline-start:0}
+ .app.sidebar-open .sidebar-overlay{display:block;position:fixed;inset:0;background:rgba(36,27,16,.38);z-index:100}
+ .app .menu-toggle{height:42px;width:42px}
+ .app .topbar-inner{flex-wrap:wrap;gap:12px}
 }

@@ -1,34 +1,45 @@
-// Sidebar/topbar shell — language toggling lives in js/i18n.js
-// (loaded before this file on pages that use real translations).
-//
-// This shell only lives on the logged-in dashboard pages (never on the
-// homepage, login, or signup). The sidebar is a push drawer that stays
-// exactly as the user last left it: open by default, and only the
-// hamburger button toggles it — no auto-closing on nav clicks, overlay
-// clicks, or Esc.
-//
-// The "sidebar-open" class is written directly into the .app element in
-// each page's HTML (not added here on load) so the sidebar is already in
-// its open position on first paint — no slide-in animation when you land
-// on or navigate between pages. This script only handles the toggle click.
-
-function toggleSidebar(){
-  const app = document.querySelector('.app');
-  if(app) {
-    app.classList.toggle('sidebar-open');
-    try { localStorage.setItem('zf_sidebar_open', String(app.classList.contains('sidebar-open'))); } catch(e) {}
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const app = document.querySelector('.app');
-  if(!app) return;
-
-  try {
-    const saved = localStorage.getItem('zf_sidebar_open');
-    if(saved === 'false') app.classList.remove('sidebar-open');
-  } catch(e) {}
-
-  const toggleBtn = document.getElementById('sidebarToggle');
-  if(toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
-});
+// Preserve the desktop preference independently of the phone drawer.
+(() => {
+  document.addEventListener('DOMContentLoaded', () => {
+    const app=document.querySelector('.app');
+    const toggle=app?.querySelector('#sidebarToggle');
+    const sidebar=app?.querySelector('.sidebar');
+    if(!toggle || !sidebar || toggle.dataset.bound) return;
+    toggle.dataset.bound='true';
+    const small=matchMedia('(max-width: 900px)');
+    const abort=new AbortController();
+    const options={signal:abort.signal};
+    const observer=new MutationObserver(()=>{
+      if(!app.isConnected){abort.abort();observer.disconnect();}
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    sidebar.id ||= 'siteNavigation';
+    toggle.setAttribute('aria-controls',sidebar.id);
+    function show(open){
+      app.classList.toggle('sidebar-open',open);
+      toggle.setAttribute('aria-expanded',String(open));
+      sidebar.inert=!open;
+    }
+    function reset(){
+      let open=true;
+      try{open=localStorage.getItem('zf_sidebar_open')!=='false';}catch{}
+      show(!small.matches && open);
+    }
+    reset();
+    small.addEventListener('change',reset,options);
+    toggle.addEventListener('click',()=>{
+      const open=!app.classList.contains('sidebar-open');
+      show(open);
+      if(small.matches && open) sidebar.querySelector('a')?.focus();
+      if(!small.matches) try{localStorage.setItem('zf_sidebar_open',String(open));}catch{}
+    },options);
+    const close=()=>{show(false);toggle.focus();};
+    app.querySelector('.sidebar-overlay')?.addEventListener('click',close,options);
+    sidebar.addEventListener('click',event=>{
+      if(small.matches && event.target.closest('a')) show(false);
+    },options);
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape' && small.matches && app.classList.contains('sidebar-open')) close();
+    },options);
+  },{once:true});
+})();
