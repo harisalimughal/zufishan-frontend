@@ -51,3 +51,10 @@
   .pcard.span2{grid-column:span 1;}
   .prayer-row{grid-template-columns:repeat(3,1fr);}
 }
+#locationModal{border:0; border-radius:12px; padding:0; width:min(420px, calc(100% - 32px)); color:var(--ink);}
+#locationModal::backdrop{background:rgba(20,24,29,.55);}
+#locationSearch{display:grid; gap:8px;}
+#locationSearch input{min-width:0; width:100%; min-height:44px; padding:8px 12px; font:inherit; border:1px solid #747474; border-radius:6px;}
+#locationSearch button,#locationModalClose{min-height:44px;}
+#locationModalClose{font-size:1rem;}
+#locationSearchStatus:empty{display:none;}

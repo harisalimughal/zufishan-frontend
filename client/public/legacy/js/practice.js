@@ -123,6 +123,7 @@ function sunPosition(jd){
 function hourAngleForAltitude(altitude, lat, decl){
   const num = dsin(altitude) - dsin(lat) * dsin(decl);
   const den = dcos(lat) * dcos(decl);
+  if(Math.abs(num / den) > 1) return NaN;
   return darccos(num / den) / 15;
 }
 
@@ -138,7 +139,7 @@ const FAJR_ANGLE = 18, ISHA_ANGLE = 18; // University of Islamic Sciences, Karac
 const ASR_FACTOR = 2; // Hanafi (shadow = 2× object length) — the common default in Pakistan; Shafi'i/Maliki/Hanbali use 1
 
 function computePrayerTimes(date, lat, lng, timezone){
-  const jd = julianDay(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  const jd = julianDay(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
   const { decl, eqt } = sunPosition(jd);
 
   const dhuhr = fixHour(12 - lng / 15 - eqt + timezone);
@@ -153,6 +154,7 @@ function computePrayerTimes(date, lat, lng, timezone){
 }
 
 function hoursToClock(h, lang){
+  if (!Number.isFinite(h)) return '—';
   const totalMin = Math.round(h * 60);
   let hh = Math.floor(totalMin / 60) % 24;
   const mm = totalMin % 60;
@@ -171,15 +173,20 @@ const CITY_COORDS = {
 };
 
 let currentLocation = (() => {
-  const savedCity = safeGet('currentCity', 'peshawar');
+  const savedCity = safeGet('currentCity', null);
   if(CITY_COORDS[savedCity]) return { ...CITY_COORDS[savedCity], key: savedCity };
   const custom = safeGet('customLocation', null);
-  return custom || { ...CITY_COORDS.peshawar, key: 'peshawar' };
+  return custom;
 })();
 
+let locationRequest = 0;
+let prayerRequest = 0;
+
 function setLocation(loc, save){
+  locationRequest++;
   currentLocation = loc;
   if(save){
+    safeSet('locationChoiceMade', true);
     if(loc.key) safeSet('currentCity', loc.key);
     else { safeSet('currentCity', null); safeSet('customLocation', loc); }
   }
@@ -189,17 +196,19 @@ function setLocation(loc, save){
 
 // ---- Qibla dial (driven by currentLocation, recalculated live + API sync) ----
 function renderQibla(){
-  const deg = Math.round(bearingToKaaba(currentLocation.lat, currentLocation.lng));
+  const loc = currentLocation;
+  if (!loc) return;
+  const deg = Math.round(bearingToKaaba(loc.lat, loc.lng)) % 360;
   applyQiblaDeg(deg);
 
   if (window.zfApi) {
     window.zfApi.get('/v1/utilities/qibla', {
-      latitude: currentLocation.lat,
-      longitude: currentLocation.lng,
+      latitude: loc.lat,
+      longitude: loc.lng,
     }).then(res => {
-      if (res.ok && res.data && (res.data.data?.direction !== undefined || res.data.direction !== undefined)) {
-        const liveDeg = Math.round(res.data.data?.direction ?? res.data.direction);
-        applyQiblaDeg(liveDeg);
+      const direction = res.data?.data?.bearing;
+      if (loc === currentLocation && res.ok && Number.isFinite(direction)) {
+        applyQiblaDeg(Math.round(direction) % 360);
       }
     }).catch(() => {});
   }
@@ -228,15 +237,23 @@ function locateForQibla(){
     flashNote(btn, window.currentLang === 'ur' ? 'مقام دستیاب نہیں' : 'Location unavailable');
     return;
   }
-  const original = btn.textContent;
-  btn.textContent = window.currentLang === 'ur' ? 'تلاش ہو رہا ہے…' : 'Locating…';
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const request = ++locationRequest;
   navigator.geolocation.getCurrentPosition(
     pos => {
-      const loc = { label:{en:'Your Location',ur:'آپ کا مقام'}, lat:pos.coords.latitude, lng:pos.coords.longitude, tz: -new Date().getTimezoneOffset()/60, key:null };
-      setLocation(loc, true);
-      btn.textContent = original;
+      btn.disabled = false;
+      if (request !== locationRequest) return;
+      setLocation({ label:{en:'Your Location',ur:'آپ کا مقام'}, lat:pos.coords.latitude, lng:pos.coords.longitude, key:null }, true);
     },
-    () => { btn.textContent = original; flashNote(btn, window.currentLang === 'ur' ? 'اجازت نہیں ملی' : 'Permission denied'); },
+    err => {
+      btn.disabled = false;
+      if (request !== locationRequest) return;
+      const lang = window.currentLang || 'en';
+      flashNote(btn, err.code === 1
+        ? (lang === 'ur' ? 'اجازت نہیں ملی' : 'Permission denied')
+        : (lang === 'ur' ? 'مقام دستیاب نہیں' : 'Location unavailable'));
+    },
     { timeout: 8000 }
   );
 }
@@ -249,70 +266,118 @@ function flashNote(el, text){
 
 // ---- Namaz timings, calculated for currentLocation on today's date ----
 function renderPrayerTimes(){
+  if (!document.getElementById('prayerCityLabel')) return;
+  const request = ++prayerRequest;
   const lang = window.currentLang || 'en';
   const loc = currentLocation;
-  document.getElementById('prayerCityLabel').textContent = loc.label[lang] || loc.label.en;
+  const cityLabel = document.getElementById('prayerCityLabel');
+  if (!loc) {
+    cityLabel.textContent = lang === 'ur' ? 'مقام منتخب کریں' : 'Choose a location';
+    return;
+  }
+  if (cityLabel.textContent !== (loc.label[lang] || loc.label.en)) {
+    cityLabel.textContent = loc.label[lang] || loc.label.en;
+  }
+  const now = new Date();
+  let offset = loc.key ? loc.tz : -now.getTimezoneOffset() / 60;
+  let cityDate = new Date(now.getTime() + offset * 3600000);
+  if (loc.timezone) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: loc.timezone, year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23',
+    }).formatToParts(now);
+    const fields = Object.fromEntries(parts.map(part => [part.type, Number(part.value)]));
+    cityDate = new Date(Date.UTC(fields.year, fields.month - 1, fields.day, fields.hour, fields.minute, fields.second));
+    offset = (cityDate.getTime() - Math.floor(now.getTime() / 1000) * 1000) / 3600000;
+  }
+  const nowLocal = cityDate.getUTCHours() + cityDate.getUTCMinutes() / 60;
+  const prayerKeys = { fajr:'fajr', dhuhr:'zuhr', asr:'asr', maghrib:'maghrib', isha:'isha' };
+  const order = Object.keys(prayerKeys);
 
-  const times = computePrayerTimes(new Date(), loc.lat, loc.lng, loc.tz);
-  const order = ['fajr','dhuhr','asr','maghrib','isha'];
-  const domKey = { fajr:'fajr', dhuhr:'zuhr', asr:'asr', maghrib:'maghrib', isha:'isha' };
+  function showSchedule(times) {
+    const next = order.find(k => times[k] > nowLocal);
+    document.querySelectorAll('.next-tag').forEach(tag => tag.remove());
+    order.forEach(k => {
+      const domKey = prayerKeys[k];
+      document.getElementById('time-' + domKey).textContent = hoursToClock(times[k], lang);
+      const cell = document.getElementById('cell-' + domKey);
+      cell.classList.toggle('active', k === next);
+      if (k === next) {
+        const tag = document.createElement('div');
+        tag.className = 'next-tag';
+        tag.setAttribute('data-i18n', 'nextTag');
+        tag.textContent = window.translations?.[lang]?.nextTag || 'Next';
+        cell.appendChild(tag);
+      }
+    });
+  }
 
-  order.forEach(k => {
-    document.getElementById('time-' + domKey[k]).textContent = hoursToClock(times[k], lang);
-  });
-
-  // "Next" = the first prayer later than the current time at this location;
-  // if we're past Isha, the next one is tomorrow's Fajr.
-  const nowUTCHours = new Date().getUTCHours() + new Date().getUTCMinutes()/60;
-  const nowLocal = fixHour(nowUTCHours + loc.tz);
-  let nextKey = order.find(k => times[k] > nowLocal);
-  if(!nextKey) nextKey = 'fajr';
-
-  document.querySelectorAll('.next-tag').forEach(t => t.remove());
-  order.forEach(k => {
-    const cell = document.getElementById('cell-' + domKey[k]);
-    const isNext = domKey[k] === domKey[nextKey];
-    cell.classList.toggle('active', isNext);
-    if(isNext){
-      const tag = document.createElement('div');
-      tag.className = 'next-tag';
-      tag.setAttribute('data-i18n', 'nextTag');
-      tag.textContent = window.translations?.[lang]?.nextTag || 'Next';
-      cell.appendChild(tag);
-    }
-  });
+  const offlineTimes = computePrayerTimes(cityDate, loc.lat, loc.lng, offset);
+  const source = document.getElementById('prayerSource');
+  source.textContent = lang === 'ur' ? 'حساب کے مطابق اندازاً اوقات' : 'Estimated times';
+  showSchedule(offlineTimes);
 
   // Live sync with backend prayer times API if reachable
   if (window.zfApi) {
-    const todayStr = new Date().toISOString().slice(0, 10);
     window.zfApi.get('/v1/utilities/prayer-times', {
       latitude: loc.lat,
       longitude: loc.lng,
       method: 'Karachi',
       asrMethod: 1,
-      date: todayStr,
+      date: cityDate.toISOString().slice(0, 10),
     }).then(res => {
       const timings = res.ok && (res.data?.data?.timings || res.data?.timings);
-      if (timings) {
+      if (timings && request === prayerRequest && document.getElementById('prayerCityLabel')) {
         const apiMap = { fajr: timings.Fajr, dhuhr: timings.Dhuhr, asr: timings.Asr, maghrib: timings.Maghrib, isha: timings.Isha };
+        const times = { ...offlineTimes };
         order.forEach(k => {
-          if (apiMap[k]) {
-            const parts = apiMap[k].split(':');
-            const h = parseInt(parts[0], 10) + parseInt(parts[1], 10) / 60;
-            const el = document.getElementById('time-' + domKey[k]);
-            if (el) el.textContent = hoursToClock(h, lang);
-          }
+          if (typeof apiMap[k] !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(apiMap[k])) return;
+          const [hours, minutes] = apiMap[k].split(':').map(Number);
+          times[k] = hours + minutes / 60;
         });
+        showSchedule(times);
+        if (order.every(k => typeof apiMap[k] === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(apiMap[k]))) {
+          source.textContent = lang === 'ur' ? 'ماخذ: الاذان' : 'Source: AlAdhan';
+        }
       }
     }).catch(() => {});
   }
 }
 
-function openLocationModal(){ document.getElementById('locationModal').classList.add('open'); }
-function closeLocationModal(){ document.getElementById('locationModal').classList.remove('open'); }
-function chooseCity(cityKey){
-  setLocation({ ...CITY_COORDS[cityKey], key: cityKey }, true);
-  closeLocationModal();
+function openLocationModal(){ document.getElementById('locationModal').showModal(); }
+function closeLocationModal(){ document.getElementById('locationModal').close(); }
+async function searchPracticeCity(event){
+  event.preventDefault();
+  const dialog = document.getElementById('locationModal');
+  const form = event.currentTarget;
+  const button = document.getElementById('locationSearchBtn');
+  const status = document.getElementById('locationSearchStatus');
+  const city = form.elements.city.value.trim();
+  const country = form.elements.country.value.trim();
+  const ur = window.currentLang === 'ur';
+  if (!city || !country) {
+    status.textContent = ur ? 'شہر اور ملک درج کریں۔' : 'Enter a city and country.';
+    return;
+  }
+  const request = ++locationRequest;
+  button.disabled = true;
+  status.textContent = ur ? 'شہر تلاش کیا جا رہا ہے…' : 'Looking up the city…';
+  try {
+    const response = await window.zfApi.get('/v1/utilities/prayer-times/location', { city, country });
+    if (request !== locationRequest || !dialog.isConnected || !dialog.open) return;
+    const result = response.data?.data;
+    if (!response.ok || !Number.isFinite(result?.latitude) || !Number.isFinite(result?.longitude)) {
+      status.textContent = response.status === 404
+        ? (ur ? 'شہر نہیں ملا۔ شہر اور ملک کے نام چیک کریں۔' : 'City not found. Check the city and country.')
+        : (ur ? 'شہر کی تلاش دستیاب نہیں۔ دوبارہ کوشش کریں۔' : 'City lookup is unavailable. Try again.');
+      return;
+    }
+    const label = `${result.name}, ${result.country}`;
+    setLocation({ label: { en: label, ur: label }, lat: result.latitude, lng: result.longitude, timezone: result.timezone }, true);
+    closeLocationModal();
+  } finally {
+    button.disabled = false;
+  }
 }
 
 // ---- Fatwa Q&A: ask a question ----
@@ -358,6 +423,9 @@ window.onLanguageChange = function(lang){
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  const cityLabel = document.getElementById('prayerCityLabel');
+  if (!cityLabel || cityLabel.dataset.initialized) return;
+  cityLabel.dataset.initialized = 'true';
   document.querySelectorAll('.fq-row').forEach(r => r.setAttribute('data-seeded','1'));
 
   renderTasbih();
@@ -365,45 +433,25 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPrayerTimes();
   if(fatwaQuestions.length) renderFatwaList();
 
-  // Try to use the real device location automatically on first load so the
-  // times/Qibla reflect where the learner actually is, unless they've
-  // already picked a specific city on an earlier visit (respect that choice).
-  if(!safeGet('locationChoiceMade', false) && navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        const loc = { label:{en:'Your Location',ur:'آپ کا مقام'}, lat:pos.coords.latitude, lng:pos.coords.longitude, tz: -new Date().getTimezoneOffset()/60, key:null };
-        currentLocation = loc;
-        safeSet('customLocation', loc);
-        safeSet('currentCity', null);
-        renderPrayerTimes();
-        renderQibla();
-      },
-      () => { /* silently keep the Peshawar default if permission is denied */ },
-      { timeout: 6000 }
-    );
-  }
-
   // Keep the "next" prayer indicator accurate as real time passes
-  setInterval(renderPrayerTimes, 60000);
-
-  const notifyToggle = document.getElementById('notifyToggle');
-  if(notifyToggle) notifyToggle.checked = safeGet('notifyEnabled', true);
+  const timer = setInterval(() => {
+    if (cityLabel.isConnected) renderPrayerTimes();
+    else clearInterval(timer);
+  }, 60000);
 
   document.getElementById('tasbihBtn')?.addEventListener('click', tapTasbih);
   document.getElementById('tasbihResetBtn')?.addEventListener('click', resetTasbih);
-  document.getElementById('qiblaLocateBtn')?.addEventListener('click', () => { safeSet('locationChoiceMade', true); locateForQibla(); });
+  document.getElementById('qiblaLocateBtn')?.addEventListener('click', locateForQibla);
   document.getElementById('changeLocationBtn')?.addEventListener('click', openLocationModal);
   document.getElementById('locationModalClose')?.addEventListener('click', closeLocationModal);
-  document.querySelectorAll('[data-city]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{ safeSet('locationChoiceMade', true); chooseCity(btn.getAttribute('data-city')); });
+  document.getElementById('locationSearch')?.addEventListener('submit', searchPracticeCity);
+  document.getElementById('locationModal')?.addEventListener('close', () => {
+    locationRequest++;
+    document.getElementById('locationSearchStatus').textContent = '';
   });
   document.getElementById('askQuestionBtn')?.addEventListener('click', openFatwaModal);
   document.getElementById('fatwaModalClose')?.addEventListener('click', closeFatwaModal);
   document.getElementById('fatwaSubmitBtn')?.addEventListener('click', submitFatwaQuestion);
-  notifyToggle?.addEventListener('change', function(){
-    safeSet('notifyEnabled', this.checked);
-  });
-
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', (e) => {
       if(e.target === overlay) overlay.classList.remove('open');

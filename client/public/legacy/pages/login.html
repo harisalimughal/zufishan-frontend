@@ -35,7 +35,7 @@
     </div>
     <div class="side-foot">
       <span><span class="sq"></span><span data-i18n="foot1">Credential-checked before access</span></span>
-      <span><span class="sq"></span><span data-i18n="foot2">412 Verified Ustaz</span></span>
+      <span><span class="sq"></span><span data-i18n="foot2">Teacher and vendor accounts</span></span>
     </div>
   </div>
 
@@ -72,33 +72,32 @@
         <span class="sq"></span><span id="statusText"></span>
       </div>
 
-      <form onsubmit="return false;">
+      <p id="registrationStatus" role="status"></p>
+      <form onsubmit="return handleSubmit();">
         <div class="field">
-          <label id="idLabel" for="identifier">Email or phone</label>
-          <input type="text" id="identifier" placeholder="you@example.com">
-          <div class="field-error" id="identifierError" data-i18n="identifierError">Enter a valid email address or phone number.</div>
+          <label id="idLabel" for="identifier">Email</label>
+          <input type="email" id="identifier" autocomplete="username" aria-describedby="identifierError" placeholder="you@example.com">
+          <div class="field-error" id="identifierError" data-i18n="identifierError">Enter a valid email address.</div>
         </div>
         <div class="field">
           <label for="password">Password</label>
           <div class="password-field">
-            <input type="password" id="password" placeholder="••••••••">
+            <input type="password" id="password" autocomplete="current-password" aria-describedby="passwordError" placeholder="••••••••">
             <button type="button" class="password-toggle" aria-label="Show password" onclick="togglePasswordVisibility(this)">
               <svg class="eye" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 12C3.6 7.5 7.5 4.5 12 4.5C16.5 4.5 20.4 7.5 22 12C20.4 16.5 16.5 19.5 12 19.5C7.5 19.5 3.6 16.5 2 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
               <svg class="eye-off" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 5.1C11.06 5.03 11.53 5 12 5C16.5 5 20.4 8 22 12C21.4 13.5 20.5 14.8 19.4 15.9M6.7 6.7C4.6 8 3 9.8 2 12C3.6 16 7.5 19 12 19C13.5 19 14.9 18.7 16.1 18.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9C9.3 10.5 9 11.2 9 12C9 13.7 10.3 15 12 15C12.8 15 13.5 14.7 14.1 14.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
           <div class="field-note" id="fieldNote"></div>
-          <div class="field-error" id="passwordError" data-i18n="passwordError">Password must be at least 8 characters.</div>
+          <div class="field-error" id="passwordError" data-i18n="passwordError">Enter your password.</div>
         </div>
         <div class="row-between">
-          <label class="check"><input type="checkbox"> <span data-i18n="stayIn">Stay signed in</span></label>
-          <a href="#" data-i18n="forgot">Forgot password?</a>
+          <label class="check"><input id="staySignedIn" type="checkbox"> <span data-i18n="stayIn">Stay signed in</span></label>
+          <span class="field-note" data-i18n="recoveryUnavailable">Online password recovery is unavailable.</span>
         </div>
-        <button class="btn btn-primary" id="submitBtn" onclick="return handleSubmit();">Sign in as Learner</button>
+        <p id="loginStatus" role="alert"></p>
+        <button class="btn btn-primary" id="submitBtn" type="submit">Sign in as Learner</button>
       </form>
-
-      <div class="divider-row" data-i18n="or">or</div>
-      <button class="btn" style="background:#fff; border:1.5px solid var(--line); color:var(--ink);" data-i18n="google">Continue with Google</button>
 
       <div class="signup-note" id="signupNote">New to Zulfishan? <a href="/signup">Create an account</a></div>
     </div>

@@ -8,18 +8,17 @@
 
   function getToken() {
     try {
-      return localStorage.getItem(TOKEN_KEY) || null;
+      return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
     } catch (e) {
       return null;
     }
   }
 
-  function setToken(token) {
+  function setToken(token, persistent = true) {
     try {
+      clearToken();
       if (token) {
-        localStorage.setItem(TOKEN_KEY, token);
-      } else {
-        localStorage.removeItem(TOKEN_KEY);
+        (persistent ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
       }
     } catch (e) {
       // storage unavailable
@@ -29,6 +28,7 @@
   function clearToken() {
     try {
       localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
     } catch (e) {
       // storage unavailable
     }

@@ -22,6 +22,11 @@ function renderRoleCopy(){
   document.getElementById('signupNote').innerHTML = d.signup;
   document.getElementById('sideHeadline').textContent = d.sideHeadline;
   document.getElementById('sideBody').textContent = d.sideBody;
+  if (new URLSearchParams(window.location.search).get('registered') === '1') {
+    document.getElementById('registrationStatus').textContent = lang === 'ur'
+      ? 'اکاؤنٹ بن گیا ہے۔ اپنی ای میل اور پاسورڈ سے سائن ان کریں۔'
+      : 'Your account was created. Sign in with your email and password.';
+  }
   const banner = document.getElementById('statusBanner');
   if (d.banner) {
     banner.classList.add('show');
@@ -41,10 +46,6 @@ document.querySelectorAll('.role-btn').forEach(btn => {
 function isValidEmail(v){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
-function isValidPhone(v){
-  return /^[0-9+\-\s()]{7,}$/.test(v);
-}
-
 function handleSubmit(){
   const idInput = document.getElementById('identifier');
   const idError = document.getElementById('identifierError');
@@ -55,9 +56,7 @@ function handleSubmit(){
 
   let valid = true;
 
-  const ok = (currentActiveRole === 'learner')
-    ? (isValidEmail(val) || isValidPhone(val))
-    : isValidEmail(val);
+  const ok = isValidEmail(val);
 
   if (!ok) {
     idInput.classList.add('invalid');
@@ -68,7 +67,7 @@ function handleSubmit(){
     idError.classList.remove('show');
   }
 
-  if (passInput.value.length < 8) {
+  if (!passInput.value) {
     passInput.classList.add('invalid');
     passError.classList.add('show');
     valid = false;
@@ -79,42 +78,48 @@ function handleSubmit(){
 
   if (!valid) return false;
 
-  async function performLogin() {
-    let token = null;
-    let explicitName = null;
-    if (window.zfApi && isValidEmail(val)) {
-      try {
-        const res = await window.zfApi.post('/auth/login', {
-          email: val,
-          password: passInput.value,
-        });
-        if (res.ok && res.data) {
-          const resData = res.data.data || res.data;
-          token = resData.token || resData.accessToken;
-          if (token) window.zfApi.setToken(token);
-          if (resData.user) {
-            explicitName = [resData.user.firstName, resData.user.lastName].filter(Boolean).join(' ') || resData.user.name;
-          }
+  const button = document.getElementById('submitBtn');
+  if (button.disabled) return false;
+  const role = currentActiveRole;
+  const status = document.getElementById('loginStatus');
+  status.textContent = '';
+  button.disabled = true;
+  const showError = (en, ur) => { status.textContent = window.currentLang === 'ur' ? ur : en; };
+  const destination = {
+    learner: '/profile', teacher: '/teacher-dashboard', vendor: '/vendor-dashboard', admin: '/admin-dashboard',
+  };
+
+  (async () => {
+    try {
+      const res = await window.zfApi.post('/auth/login', { email: val, password: passInput.value });
+      if (role !== currentActiveRole || !button.isConnected) return;
+      const result = res.data?.data;
+      const token = result?.tokens?.accessToken;
+      if (!res.ok || res.data?.success !== true || typeof token !== 'string' || !token) {
+        if ([400, 401, 403].includes(res.status)) {
+          showError('The email or password is incorrect.', 'ای میل یا پاسورڈ غلط ہے۔');
+        } else if (res.status === 429) {
+          showError('Too many requests. Wait a few minutes before trying again.', 'بہت زیادہ درخواستیں موصول ہوئیں۔ چند منٹ بعد دوبارہ کوشش کریں۔');
+        } else {
+          showError('Sign-in is unavailable. Please try again.', 'سائن ان دستیاب نہیں۔ دوبارہ کوشش کریں۔');
         }
-      } catch (e) {
-        // Fall back gracefully to local session
+        return;
       }
+      if (window.zfSession.roleFor(result.user?.role) !== role) {
+        showError('Choose the sign-in option for your account.', 'اپنے اکاؤنٹ کے لیے درست سائن ان اختیار منتخب کریں۔');
+        return;
+      }
+      window.zfSession.clear();
+      window.zfApi.setToken(token, document.getElementById('staySignedIn').checked);
+      if (window.zfApi.getToken() !== token) throw new Error('Session storage unavailable');
+      window.zfSession.save(result.user);
+      window.location.assign(destination[role]);
+    } catch {
+      showError('Sign-in is unavailable. Please try again.', 'سائن ان دستیاب نہیں۔ دوبارہ کوشش کریں۔');
+    } finally {
+      button.disabled = false;
     }
-
-    if (window.zfSession) window.zfSession.save(currentActiveRole, val, explicitName);
-
-    if (currentActiveRole === 'learner') {
-      window.location.href = '/profile';
-    } else if (currentActiveRole === 'teacher') {
-      window.location.href = '/teacher-dashboard';
-    } else if (currentActiveRole === 'vendor') {
-      window.location.href = '/vendor-dashboard';
-    } else if (currentActiveRole === 'admin') {
-      window.location.href = '/admin-dashboard';
-    }
-  }
-
-  performLogin();
+  })();
   return false;
 }
 

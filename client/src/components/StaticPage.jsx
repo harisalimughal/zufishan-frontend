@@ -6,7 +6,7 @@ function publicUrl(value, base) {
   if (!value || value.startsWith('#') || /^(https?:|mailto:|tel:|data:)/.test(value)) return value
   const url = new URL(value, new URL(base, window.location.origin))
   const target = Object.keys(routes).find((page) => url.pathname.endsWith(`/${page}`))
-  return target ? routes[target] : url.pathname
+  return (target ? routes[target] : url.pathname) + url.search + url.hash
 }
 
 // Each legacy page's script needs two things that are normally in tension:
@@ -40,8 +40,29 @@ async function runScript(src) {
 // means the wrong name is never painted in the first place.
 function applySessionToDoc(doc) {
   let session = null
-  try { session = JSON.parse(localStorage.getItem('zf_session') || 'null') } catch (e) { /* storage unavailable */ }
-  if (!session) return
+  try {
+    const storage = sessionStorage.getItem('zf_token') ? sessionStorage : localStorage
+    if (storage.getItem('zf_token')) session = JSON.parse(storage.getItem('zf_session') || 'null')
+  } catch { /* storage unavailable */ }
+  if (!session) {
+    doc.querySelectorAll('[data-session]').forEach(el=>{
+      el.removeAttribute('data-i18n')
+      const label={name:'Guest',role:'Sign in',email:'',greeting:'Assalamu Alaikum'}[el.dataset.session] || ''
+      if ('value' in el) el.value=''; else el.textContent=label
+      const anchor=el.closest('a')
+      if(anchor) anchor.href='/login'
+    })
+    return
+  }
+  if (session.role === 'teacher') {
+    doc.querySelectorAll('a[href="/hifz"]').forEach(link => link.remove())
+  }
+  const dashboard = { learner: '/profile', teacher: '/teacher-dashboard', vendor: '/vendor-dashboard', admin: '/admin-dashboard' }[session.role]
+  if (dashboard) {
+    doc.querySelectorAll('a.brand-link[href="/"]').forEach((anchor) => {
+      anchor.setAttribute('href', dashboard)
+    })
+  }
   doc.querySelectorAll('[data-session="name"]').forEach((el) => {
     if ('value' in el) el.value = session.name; else el.textContent = session.name
   })
@@ -64,7 +85,7 @@ function ensureStylesheet(href) {
   if (!styleCache.has(href)) {
     styleCache.set(href, new Promise((resolve) => {
       const link = document.createElement('link')
-      link.rel = 'stylesheet'; link.href = href
+      link.rel = 'stylesheet'; link.href = href; link.dataset.pageStyle = href
       link.onload = () => resolve(); link.onerror = () => resolve()
       document.head.appendChild(link)
     }))
@@ -106,7 +127,7 @@ export default function StaticPage({ page, onNavigate }) {
       // Apply the saved drawer choice before this page is painted. This avoids
       // the sidebar briefly opening on every page navigation.
       const app = doc.querySelector('.app')
-      if (app && localStorage.getItem('zf_sidebar_open') === 'false') app.classList.remove('sidebar-open')
+      if (app && (window.matchMedia('(max-width: 900px)').matches || localStorage.getItem('zf_sidebar_open') === 'false')) app.classList.remove('sidebar-open')
       const styleHrefs = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => publicUrl(link.getAttribute('href'), source))
       await Promise.all(styleHrefs.map(ensureStylesheet))
       if (!active) return
@@ -115,6 +136,15 @@ export default function StaticPage({ page, onNavigate }) {
       applySessionToDoc(doc)
       const pageScripts = [...doc.body.querySelectorAll('script[src]')]
       pageScripts.forEach((script) => script.remove())
+      // Keep shared styles cached, but apply only this page's styles in source order.
+      const links = [...document.head.querySelectorAll('link[data-page-style]')]
+      for (const link of links) {
+        if (!styleHrefs.includes(link.dataset.pageStyle)) link.media = 'not all'
+      }
+      for (const href of styleHrefs) {
+        const link = links.find(item => item.dataset.pageStyle === href)
+        if (link) { link.media = 'all'; document.head.appendChild(link) }
+      }
       setHtml(doc.body.innerHTML)
       requestAnimationFrame(async () => {
         // A new page always opens at its start, not at the previous page's scroll position.

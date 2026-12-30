@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/app-shell.css">
 <link rel="stylesheet" href="../css/components.css">
 <link rel="stylesheet" href="../css/teacher-dashboard.css">
+<link rel="stylesheet" href="../css/studio.css">
 </head>
 <body>
 
@@ -34,7 +35,7 @@
       <a href="vendor-profile.html" style="text-decoration:none; color:inherit;">
       <div class="user-chip link">
         <div class="av"></div>
-        <div><div class="name" data-i18n="userName" data-session="name">Zainab Traders</div><div class="role" data-i18n="userRole" data-session="role">Verified Vendor</div></div>
+        <div><div class="name" data-session="name"></div><div class="role" data-session="role"></div></div>
       </div>
       </a>
     </div>
@@ -55,40 +56,24 @@
       <!-- Storefront header -->
       <div class="td-head">
         <div class="td-head-copy">
-          <h1 data-i18n="greeting" data-session="greeting">Assalamu Alaikum, Zainab Traders</h1>
-          <div class="td-cred-row">
-            <span class="chip"><span class="tilemark"><i></i><i></i><i></i><i></i></span><span data-i18n="verifiedVendor">Verified Vendor</span></span>
-            <span class="chip" data-i18n="chipDocs">Documents Confirmed</span>
-            <span class="chip" data-i18n="chipBoard">Board Approved</span>
-          </div>
-          <div class="td-verified-note" data-i18n="verifiedNote">Verified 2 Mar 2026 · Goods vendor, general Islamic-lifestyle catalogue</div>
-        </div>
-        <div class="td-head-actions">
-          <button class="btn btn-ghost" id="addProductBtn" data-i18n="btnAddProduct">Add Product</button>
+          <h1>Assalamu Alaikum, <span data-session="name"></span></h1>
         </div>
       </div>
 
       <!-- Quick stats -->
       <div class="td-stat-row">
         <div class="td-stat-card">
-          <div class="eyebrow" data-i18n="statListingsEyebrow">ACTIVE LISTINGS</div>
-          <div class="big" id="statListings">4</div>
-          <div class="sub" data-i18n="statListingsSub">live in the marketplace</div>
+          <div class="eyebrow">PRODUCTS</div>
+          <div class="big" id="statListings">—</div>
         </div>
         <div class="td-stat-card">
           <div class="eyebrow" data-i18n="statOrdersEyebrow">OPEN ORDERS</div>
-          <div class="big" id="statOrders">3</div>
+          <div class="big" id="statOrders">—</div>
           <div class="sub" data-i18n="statOrdersSub">awaiting fulfilment</div>
         </div>
         <div class="td-stat-card">
-          <div class="eyebrow" data-i18n="statEarningsEyebrow">THIS MONTH</div>
-          <div class="big" id="statEarnings">Rs 96,400</div>
-          <div class="sub" data-i18n="statEarningsSub">before platform commission</div>
-        </div>
-        <div class="td-stat-card">
-          <div class="eyebrow" data-i18n="statRatingEyebrow">BUYER RATING</div>
-          <div class="big" id="statRating">4.8</div>
-          <div class="sub" data-i18n="statRatingSub">from 96 reviews</div>
+          <div class="eyebrow">GROSS PAID SALES</div>
+          <div class="big" id="statEarnings">—</div>
         </div>
       </div>
 
@@ -99,14 +84,13 @@
           <div class="td-panel" id="products">
             <div class="panel-head">
               <div><h2 data-i18n="productsHeading">Products &amp; Inventory</h2><p data-i18n="productsSub">What's live, what needs extra verification, and what's out of stock.</p></div>
-              <span class="see-all-link" id="addProductLink" data-i18n="newProduct">+ New Product</span>
             </div>
-            <div id="productList"></div>
+            <div class="studio" id="studio"><p role="status">Loading…</p></div>
           </div>
 
           <div class="td-panel" id="orders">
             <div class="panel-head">
-              <div><h2 data-i18n="ordersHeading">Orders &amp; Bookings</h2><p data-i18n="ordersSub">Goods are cart-based; services are booking/calendar based.</p></div>
+              <div><h2>Marketplace Orders</h2><p>Update fulfilment for your products.</p></div>
             </div>
             <div id="orderList"></div>
           </div>
@@ -120,7 +104,7 @@
             <div class="panel-head">
               <div><h2 data-i18n="verificationHeading">Vendor Verification</h2></div>
             </div>
-            <p class="td-pipeline-note" data-i18n="verificationNote">Ritual-sensitive categories like Ehram and Kafan carry an extra layer of Advisory Board review beyond standard document checks.</p>
+
             <div id="verificationList"></div>
           </div>
 
@@ -128,11 +112,8 @@
             <div class="panel-head">
               <div><h2 data-i18n="payoutsHeading">Payouts</h2></div>
             </div>
-            <div class="td-payout-total">
-              <div><div class="lbl" data-i18n="payoutNextLabel">Next payout · 5 Sept 2026</div><div class="amt" id="payoutTotal">Rs 96,400</div></div>
-            </div>
             <div id="payoutBreakdown"></div>
-            <div class="td-payout-note" data-i18n="payoutNote">Platform commission is 12% on goods and 15% on booked services, deducted before payout.</div>
+            <div class="td-payout-note">Sales and refunds come from orders. Transfers appear after an administrator records an external settlement. This screen does not initiate transfers or calculate a payable balance.</div>
           </div>
 
         </div>
@@ -142,39 +123,11 @@
   </div>
 </div>
 
-<!-- Add Product modal -->
-<div class="modal-overlay" id="addProductModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 data-i18n="addProductModalTitle">Add a Product</h3>
-      <button class="modal-close" id="addProductModalClose">&times;</button>
-    </div>
-    <div class="td-form-field">
-      <label data-i18n="fieldProductName">Product name</label>
-      <input type="text" id="productName" placeholder="Premium Ihram Set — 2 piece">
-    </div>
-    <div class="td-form-row">
-      <div class="td-form-field">
-        <label data-i18n="fieldCategory">Category</label>
-        <select id="productCategory">
-          <option value="general" data-i18n="catGeneral">General goods</option>
-          <option value="sensitive" data-i18n="catSensitive">Ehram / Kafan (extra verification)</option>
-        </select>
-      </div>
-      <div class="td-form-field">
-        <label data-i18n="fieldPrice">Price (Rs)</label>
-        <input type="number" id="productPrice" placeholder="4500">
-      </div>
-    </div>
-    <button class="btn btn-primary" id="addProductSubmitBtn" style="width:100%;" data-i18n="addProductSubmit">Submit Listing</button>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
 <script src="../js/i18n-vendor-dashboard.js"></script>
 <script src="../js/i18n.js"></script>
 <script src="../js/app-shell.js"></script>
+<script src="../js/zf-api.js"></script>
+<script src="../js/teacher-dashboard.js"></script>
 <script src="../js/vendor-dashboard.js"></script>
 <script src="../js/session.js"></script>
 </body>

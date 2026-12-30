@@ -71,3 +71,21 @@ html[dir="rtl"] p, html[dir="rtl"] li, html[dir="rtl"] .lede{
   line-height:1.95 !important;
 }
 html[dir="rtl"] h1{ padding-top:0.15em; }
+
+/* Shared language and control defaults for legacy routes. */
+:root{color-scheme:only light;font-size:100%}
+body{font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;line-height:1.5}
+h1,h2,h3,h4{line-height:1.22;overflow-wrap:anywhere}
+input,select,textarea,button{font-family:inherit;max-width:100%}
+button,.btn{line-height:1.35}
+button:disabled{opacity:.55;cursor:not-allowed}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #9a6b0b;outline-offset:3px}
+html[dir=rtl] :is(input,select,textarea,button,.btn){line-height:2}
+@media(max-width:700px){
+  .app .main .content{padding:18px 14px}
+  .app .main .topbar-inner{padding:12px 14px;gap:10px;flex-wrap:wrap}
+  .app .main .page-title{font-size:1rem;white-space:normal}
+  .app .main .topbar-actions{gap:8px;flex-wrap:wrap;max-width:100%}
+  .app .main .btn{font-size:.83rem;padding:10px 14px;min-height:42px}
+  .app .main input,.app .main select,.app .main textarea{font-size:16px}
+}

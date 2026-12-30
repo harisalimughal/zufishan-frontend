@@ -97,62 +97,49 @@ function renderStep(){
   document.getElementById('backNote').style.display = currentStep === 1 ? 'block' : 'none';
 }
 
-const DASHBOARD_ROUTES = { learner: '/profile', teacher: '/teacher-dashboard' };
-
 function nextStep(){ currentStep++; renderStep(); }
 function prevStep(){ currentStep--; renderStep(); }
 async function finishFlow(role){
-  const nameInput = document.getElementById(role + 'Name');
-  const emailInput = document.getElementById(role + 'Email');
-  const passInput = document.getElementById(role + 'Password');
-  const name = nameInput ? nameInput.value.trim() : '';
-  const identifier = emailInput ? emailInput.value.trim() : '';
-  const password = passInput ? passInput.value : '';
-
-  if (window.zfApi && isValidEmail(identifier) && password.length >= 8) {
-    try {
-      const parts = name.split(' ');
-      const firstName = parts[0] || 'Learner';
-      const lastName = parts.slice(1).join(' ') || 'User';
-      const res = await window.zfApi.post('/auth/register', {
-        firstName,
-        lastName,
-        email: identifier,
-        password,
-      });
-      if (res.ok && res.data) {
-        const resData = res.data.data || res.data;
-        const token = resData.token || resData.accessToken;
-        if (token) window.zfApi.setToken(token);
-      }
-    } catch (e) {
-      // offline / fallback gracefully
-    }
-  }
-
-  if (window.zfSession) {
-    window.zfSession.save(role, identifier, name);
-  }
-  // Learner and Ustaz accounts are usable immediately, so skip the extra
-  // "you're all set, now click through" confirmation screen and land
-  // straight on their dashboard.
-  const dashboard = DASHBOARD_ROUTES[role];
-  if (dashboard) {
-    window.location.href = dashboard;
+  const status = document.getElementById('signupStatus');
+  const showError = (en, ur) => { status.textContent = window.currentLang === 'ur' ? ur : en; };
+  if (role !== 'learner') {
+    showError('Online applications are unavailable. Your details have not been submitted.', 'آن لائن درخواستیں دستیاب نہیں ہیں۔ آپ کی تفصیلات جمع نہیں ہوئیں۔');
     return;
   }
-  currentStep = flowSteps[role];
-  renderStep();
+  const button = document.getElementById('createLearnerBtn');
+  if (button.disabled) return;
+  const [firstName, ...surname] = document.getElementById('learnerName').value.trim().split(/\s+/);
+  const email = document.getElementById('learnerEmail').value.trim();
+  const password = document.getElementById('learnerPassword').value;
+  status.textContent = '';
+  button.disabled = true;
+  try {
+    const res = await window.zfApi.post('/auth/register', { firstName, lastName: surname.join(' '), email, password });
+    if (!button.isConnected) return;
+    if (res.ok && res.data?.success === true && res.data.data?.user?.role === 'STUDENT') {
+      window.location.assign('/login?registered=1');
+    } else if (res.status === 409) {
+      showError('An account already exists for this email. Sign in instead.', 'اس ای میل سے پہلے ہی ایک اکاؤنٹ موجود ہے۔ سائن ان کریں۔');
+    } else {
+      showError('We could not create your account. Please try again.', 'اکاؤنٹ نہیں بنایا جا سکا۔ دوبارہ کوشش کریں۔');
+    }
+  } catch {
+    showError('We could not create your account. Please try again.', 'اکاؤنٹ نہیں بنایا جا سکا۔ دوبارہ کوشش کریں۔');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function isValidEmail(v){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
-function isValidPhone(v){
-  return /^[0-9+\-\s()]{7,}$/.test(v);
-}
-
 function goNext(role){
+  const status = document.getElementById('signupStatus');
+  status.textContent = '';
+  if (role !== 'learner') {
+    finishFlow(role);
+    return;
+  }
   const emailInput = document.getElementById(role + 'Email');
   const passInput = document.getElementById(role + 'Password');
   const emailError = document.getElementById(role + 'EmailError');
@@ -160,9 +147,7 @@ function goNext(role){
 
   let valid = true;
   const emailVal = emailInput.value.trim();
-  const emailOk = role === 'learner'
-    ? (isValidEmail(emailVal) || isValidPhone(emailVal))
-    : isValidEmail(emailVal);
+  const emailOk = isValidEmail(emailVal);
 
   if (!emailOk) {
     emailInput.classList.add('invalid');
@@ -173,7 +158,7 @@ function goNext(role){
     emailError.classList.remove('show');
   }
 
-  if (passInput.value.length < 8) {
+  if (passInput.value.length < 8 || !/[A-Z]/.test(passInput.value) || !/[a-z]/.test(passInput.value) || !/[0-9]/.test(passInput.value)) {
     passInput.classList.add('invalid');
     passError.classList.add('show');
     valid = false;
@@ -182,6 +167,16 @@ function goNext(role){
     passError.classList.remove('show');
   }
 
+  const [firstName, ...surname] = document.getElementById('learnerName').value.trim().split(/\s+/);
+  const lastName = surname.join(' ');
+  if (!firstName || !lastName || firstName.length > 50 || lastName.length > 50) {
+    status.textContent = window.currentLang === 'ur' ? 'اپنا پہلا اور آخری نام درج کریں۔' : 'Enter your first and last name, up to 50 characters each.';
+    return;
+  }
+  if (!document.getElementById('learnerConsent').checked) {
+    status.textContent = window.currentLang === 'ur' ? 'جاری رکھنے سے پہلے شرائط اور رازداری کی پالیسی قبول کریں۔' : 'Accept the Terms and Privacy Policy to continue.';
+    return;
+  }
   if (valid) nextStep();
 }
 

@@ -2,7 +2,7 @@ window.translations = {
   en: {
     eyebrowSide: "THE DOOR MATCHES THE ROLE",
     foot1: "Credential-checked before access",
-    foot2: "412 Verified Ustaz",
+    foot2: "Teacher and vendor accounts",
 
     pickerTitle: "Create your account",
     pickerSub: "Choose how you'll use Zulfishan — this decides what we ask for next.",
@@ -21,6 +21,7 @@ window.translations = {
     password: "Password",
     identifierError: "Enter a valid email address or phone number.",
     emailOnlyError: "Enter a valid email address.",
+    learnerPasswordError: "Use at least 8 characters, including uppercase and lowercase letters and a number.",
     passwordError: "Password must be at least 8 characters.",
     agreeTerms: 'I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>',
     continueBtn: "Continue",
@@ -91,7 +92,7 @@ window.translations = {
   ur: {
     eyebrowSide: "دروازہ کردار کے مطابق ہے",
     foot1: "رسائی سے پہلے اسناد کی جانچ",
-    foot2: "412 تصدیق شدہ اساتذہ",
+    foot2: "استاد اور فروخت کنندہ کے اکاؤنٹس",
 
     pickerTitle: "اپنا اکاؤنٹ بنائیں",
     pickerSub: "منتخب کریں کہ آپ زلفشاں کیسے استعمال کریں گے — یہ طے کرے گا کہ ہم آگے کیا پوچھیں گے۔",
@@ -110,6 +111,7 @@ window.translations = {
     password: "پاسورڈ",
     identifierError: "ایک درست ای میل ایڈریس یا فون نمبر درج کریں۔",
     emailOnlyError: "ایک درست ای میل ایڈریس درج کریں۔",
+    learnerPasswordError: "کم از کم 8 حروف درج کریں، جن میں بڑے اور چھوٹے انگریزی حروف اور ایک عدد شامل ہو۔",
     passwordError: "پاسورڈ کم از کم 8 حروف کا ہونا چاہیے۔",
     agreeTerms: 'میں <a href="#">شرائط</a> اور <a href="#">پرائیویسی پالیسی</a> سے اتفاق کرتا ہوں',
     continueBtn: "جاری رکھیں",

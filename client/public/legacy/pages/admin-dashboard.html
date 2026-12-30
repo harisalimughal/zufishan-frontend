@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../css/app-shell.css">
 <link rel="stylesheet" href="../css/components.css">
 <link rel="stylesheet" href="../css/teacher-dashboard.css">
+<link rel="stylesheet" href="../css/studio.css">
 </head>
 <body>
 
@@ -34,7 +35,7 @@
       <a href="admin-profile.html" style="text-decoration:none; color:inherit;">
       <div class="user-chip link">
         <div class="av"></div>
-        <div><div class="name" data-i18n="userName" data-session="name">Dr. Imran Siddiqui</div><div class="role" data-i18n="userRole" data-session="role">Advisory Board · Admin</div></div>
+        <div><div class="name" data-session="name"></div><div class="role" data-session="role"></div></div>
       </div>
       </a>
     </div>
@@ -54,7 +55,7 @@
 
       <div class="td-head">
         <div class="td-head-copy">
-          <h1 data-i18n="greeting" data-session="greeting">Assalamu Alaikum, Dr. Imran Siddiqui</h1>
+          <h1>Assalamu Alaikum, <span data-session="name"></span></h1>
           <div class="td-cred-row">
             <span class="chip"><span class="tilemark"><i></i><i></i><i></i><i></i></span><span data-i18n="restrictedPortal">Restricted Portal</span></span>
             <span class="chip" data-i18n="chipLogged">All Activity Logged</span>
@@ -67,22 +68,22 @@
       <div class="td-stat-row">
         <div class="td-stat-card">
           <div class="eyebrow" data-i18n="statScholarsEyebrow">SCHOLAR APPLICATIONS</div>
-          <div class="big" id="statScholars">3</div>
+          <div class="big" id="statScholars">—</div>
           <div class="sub" data-i18n="statScholarsSub">awaiting credential review</div>
         </div>
         <div class="td-stat-card">
           <div class="eyebrow" data-i18n="statVendorsEyebrow">VENDOR APPLICATIONS</div>
-          <div class="big" id="statVendors">2</div>
+          <div class="big" id="statVendors">—</div>
           <div class="sub" data-i18n="statVendorsSub">awaiting document review</div>
         </div>
         <div class="td-stat-card">
           <div class="eyebrow" data-i18n="statModerationEyebrow">MODERATION QUEUE</div>
-          <div class="big" id="statModeration">4</div>
-          <div class="sub" data-i18n="statModerationSub">courses, posts &amp; listings</div>
+          <div class="big" id="statModeration">—</div>
+              <div class="sub">course publication decisions</div>
         </div>
         <div class="td-stat-card">
           <div class="eyebrow" data-i18n="statReportsEyebrow">OPEN REPORTS</div>
-          <div class="big" id="statReports">2</div>
+          <div class="big" id="statReports">—</div>
           <div class="sub" data-i18n="statReportsSub">flagged by users</div>
         </div>
       </div>
@@ -100,14 +101,25 @@
 
           <div class="td-panel" id="vendors">
             <div class="panel-head">
-              <div><h2 data-i18n="vendorsHeading">Vendor Verification Queue</h2><p data-i18n="vendorsSub">Ehram / Kafan listings need an extra fabric &amp; material compliance check.</p></div>
+              <div><h2 data-i18n="vendorsHeading">Vendor Verification Queue</h2><p >Review vendor applications.</p></div>
             </div>
+            <form id="categoryForm" class="studio"><label>New marketplace category<input required minlength="2" maxlength="100" name="name"></label><label>URL slug<input required minlength="2" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" name="slug"></label><button class="btn btn-primary">Save category</button><p role="status"></p></form>
             <div id="vendorList"></div>
+            <form id="vendorSettlementForm">
+              <h3>Record an external vendor settlement</h3>
+              <p>Use this after the transfer has completed outside Zulfishan.</p>
+              <label for="settlementVendor">Vendor<select id="settlementVendor" required></select></label>
+              <label for="settlementReference">Transfer reference<input id="settlementReference" maxlength="120" required></label>
+              <label for="settlementAmount">Amount (PKR)<input id="settlementAmount" inputmode="decimal" required></label>
+              <label for="settlementTime">Transfer date and time<input id="settlementTime" type="datetime-local" required></label>
+              <button type="submit" class="btn btn-primary xs">Record settlement</button>
+              <p id="settlementStatus" role="status"></p>
+            </form>
           </div>
 
           <div class="td-panel" id="moderation">
             <div class="panel-head">
-              <div><h2 data-i18n="moderationHeading">Content Moderation</h2><p data-i18n="moderationSub">Courses, forum posts and marketplace listings before they go public.</p></div>
+              <div><h2 data-i18n="moderationHeading">Content Moderation</h2><p >Review courses and manage publication.</p></div>
             </div>
             <div id="moderationList"></div>
           </div>
@@ -143,6 +155,7 @@
 <script src="../js/i18n-admin-dashboard.js"></script>
 <script src="../js/i18n.js"></script>
 <script src="../js/app-shell.js"></script>
+<script src="../js/zf-api.js"></script>
 <script src="../js/admin-dashboard.js"></script>
 <script src="../js/session.js"></script>
 </body>
